@@ -10,10 +10,10 @@ class PanelHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       alignment: Alignment.centerLeft,
       child: const Text(
-        'Vehicle Fleet',
+        'Vehicles',
         style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
