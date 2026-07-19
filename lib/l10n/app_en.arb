@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "LynraFleet",
+
+  "login": "Login",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign In",
+  "logout": "Logout",
+
+  "dashboard": "Dashboard",
+
+  "webAccessInactive": "Web access is not active.",
+  "activateFromMobile": "Please activate web access from the LynraFleet mobile application.",
+	
+	"vehicleFleet":	"Vehicle Fleet"
+}

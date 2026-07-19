@@ -3,24 +3,47 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class VehicleInfoService {
   VehicleInfoService._();
 
-  static Future<Map<String, Map<String, String>>> loadAllVehicleInfo() async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('locators')
-        .get();
+  static Future<Map<String, Map<String, String>>> loadAllVehicleInfo({
+		required String groupId,
+	}) async {
+		final devicesSnapshot = await FirebaseFirestore.instance
+				.collection('groups')
+				.doc(groupId)
+				.collection('devices')
+				.where('role', isEqualTo: 'locator')
+				.where('active', isEqualTo: true)
+				.get();
 
-    final result = <String, Map<String, String>>{};
+		final locatorIds = devicesSnapshot.docs
+				.map((doc) => doc.id)
+				.toList();
 
-    for (final doc in snapshot.docs) {
-      final data = doc.data();
+		if (locatorIds.isEmpty) {
+			return {};
+		}
 
-      result[doc.id] = {
-        'locatorName':
-            (data['locatorName'] ?? data['name'] ?? '').toString(),
-        'locatorPlate':
-            (data['locatorPlate'] ?? '').toString(),
-      };
-    }
+		final result = <String, Map<String, String>>{};
 
-    return result;
-  }
+		for (final locatorId in locatorIds) {
+			final locatorDoc = await FirebaseFirestore.instance
+					.collection('locators')
+					.doc(locatorId)
+					.get();
+
+			final data = locatorDoc.data();
+
+			if (data == null) {
+				continue;
+			}
+
+			result[locatorId] = {
+				'locatorName':
+						(data['locatorName'] ?? data['name'] ?? '').toString(),
+				'locatorPlate':
+						(data['locatorPlate'] ?? '').toString(),
+			};
+		}
+
+		return result;
+	}
 }

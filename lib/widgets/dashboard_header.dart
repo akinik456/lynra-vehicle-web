@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../extensions/context_extensions.dart';
+import '../l10n/app_localizations.dart';
+
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});
@@ -17,7 +20,7 @@ class DashboardHeader extends StatelessWidget {
           ),
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(
             Icons.local_shipping_rounded,
@@ -25,8 +28,8 @@ class DashboardHeader extends StatelessWidget {
             size: 28,
           ),
           SizedBox(width: 12),
-          Text(
-            'Vehicle Fleet',
+            Text(
+						context.l10n.vehicleFleet,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,

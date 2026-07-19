@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 class VehicleSearchBar extends StatelessWidget {
-  const VehicleSearchBar({super.key});
+  final ValueChanged<String> onChanged;
+
+  const VehicleSearchBar({
+    super.key,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -10,15 +15,18 @@ class VehicleSearchBar extends StatelessWidget {
         horizontal: 16,
         vertical: 12,
       ),
-      child: TextField(
-        decoration: InputDecoration(
-          hintText: 'Search vehicle...',
-          prefixIcon: const Icon(Icons.search),
-          filled: true,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+      
+        child: TextField(
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            hintText: 'Search vehicle...',
+            prefixIcon: const Icon(Icons.search),
+            filled: true,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
-        ),
+        
       ),
     );
   }

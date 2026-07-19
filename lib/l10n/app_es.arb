@@ -1,0 +1,19 @@
+{
+  "@@locale": "es",
+
+  "appTitle": "LynraFleet",
+
+  "login": "Iniciar sesión",
+  "email": "Correo electrónico",
+  "password": "Contraseña",
+  "signIn": "Entrar",
+  "logout": "Cerrar sesión",
+
+  "dashboard": "Panel",
+
+  "webAccessInactive": "El acceso web no está activo.",
+  "activateFromMobile": "Activa el acceso web desde la aplicación móvil LynraFleet.",
+	
+	"vehicleFleet":	"Flota de Vehículos"
+
+}

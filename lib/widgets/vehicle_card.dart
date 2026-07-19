@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import '../utils/time_helper.dart';
 
 class VehicleCard extends StatelessWidget {
   final String plate;
   final String driverName;
+	final String address;
+	final int battery;
   final bool isOnline;
   final int speed;
   final String lastUpdate;
+	final int? offlineSince;
   final bool isSelected;
   final VoidCallback? onTap;
 
@@ -13,9 +17,12 @@ class VehicleCard extends StatelessWidget {
     super.key,
     required this.plate,
     required this.driverName,
+		required this.address,
+		required this.battery,
     required this.isOnline,
     required this.speed,
     required this.lastUpdate,
+		required this.offlineSince,
     this.isSelected = false,
     this.onTap,
   });
@@ -28,10 +35,20 @@ class VehicleCard extends StatelessWidget {
         vertical: 6,
       ),
       child: Material(
-        color: isSelected
-            ? const Color(0xFF1E3A5F)
-            : const Color(0xFF273449),
-        borderRadius: BorderRadius.circular(14),
+				elevation: isSelected ? 6 : 0,
+				shadowColor: const Color(0xFF38BDF8).withOpacity(0.25),
+				color: isSelected
+						? const Color(0xFF1E3A5F)
+						: const Color(0xFF273449),
+				shape: RoundedRectangleBorder(
+					borderRadius: BorderRadius.circular(14),
+					side: BorderSide(
+						color: isSelected
+								? const Color(0xFF38BDF8)
+								: Colors.transparent,
+						width: 1.5,
+					),
+				),				
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
@@ -71,43 +88,55 @@ class VehicleCard extends StatelessWidget {
                           color: Colors.white70,
                         ),
                       ),
+											if (address.isNotEmpty)
+											Text(
+												address,
+												maxLines: 2,
+												overflow: TextOverflow.ellipsis,
+												style: const TextStyle(
+													fontSize: 12,
+													color: Colors.grey,
+												),
+											),
                       const SizedBox(height: 8),
                       Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isOnline
-                                  ? Colors.greenAccent
-                                  : Colors.redAccent,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            isOnline ? 'Online' : 'Offline',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            '$speed km/h',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+												children: [
+													Container(
+														width: 8,
+														height: 8,
+														decoration: BoxDecoration(
+															shape: BoxShape.circle,
+															color: isOnline
+																	? Colors.greenAccent
+																	: Colors.redAccent,
+														),
+													),
+													const SizedBox(width: 6),
+													Text(
+														isOnline
+																? 'Online'
+																: TimeHelper.formatOfflineSince(offlineSince),
+														style: const TextStyle(
+															fontSize: 12,
+															color: Colors.white70,
+														),
+													),
+													const Spacer(),
+													Text(
+														'🔋$battery%',
+														style: const TextStyle(
+															fontSize: 13,
+															fontWeight: FontWeight.w600,
+														),
+													),
+												],
+											),
                       const SizedBox(height: 6),
                       Text(
                         lastUpdate,
                         style: const TextStyle(
                           fontSize: 11,
-                          color: Colors.white38,
+                          color: Colors.white60,
                         ),
                       ),
                     ],

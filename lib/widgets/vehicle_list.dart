@@ -7,7 +7,7 @@ class VehicleList extends StatelessWidget {
   final List<LocatorPresence> vehicles;
 	final String? selectedVehicleId;
 	final ValueChanged<String> onVehicleSelected;
-
+	
 	const VehicleList({
 		super.key,
 		required this.vehicles,
@@ -30,10 +30,16 @@ class VehicleList extends StatelessWidget {
 						driverName: vehicle.locatorName.isEmpty
 								? 'Driver'
 								: vehicle.locatorName,
+						battery:vehicle.battery,
+						address: vehicle.address.isEmpty
+								? ''
+								: vehicle.address,		
 						isOnline: vehicle.status == 'online',
 						speed: 0,
-						lastUpdate: 'Battery ${vehicle.battery}%',
-
+						lastUpdate: vehicle.speedKmh > 0
+						? '${vehicle.speedKmh.toStringAsFixed(0)} km/h'
+						: 'Parked',
+						offlineSince: vehicle.offlineSince,
 						isSelected: vehicle.locatorId == selectedVehicleId,
 
 						onTap: () {

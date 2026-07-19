@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
 
 import 'firebase_options.dart';
-import 'pages/dashboard_page.dart';
+import 'pages/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,8 +13,6 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-	await FirebaseAuth.instance.signInAnonymously();
-
 	debugPrint(
 		'VEHICLE WEB AUTH => '
 		'${FirebaseAuth.instance.currentUser?.uid}',
@@ -27,10 +27,19 @@ class VehicleWebApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Vehicle Web',
-      theme: ThemeData.dark(),
-      home: const DashboardPage(),
-    );
+			debugShowCheckedModeBanner: false,
+
+			localizationsDelegates:
+					AppLocalizations.localizationsDelegates,
+
+			supportedLocales:
+					AppLocalizations.supportedLocales,
+
+			title: 'LynraFleet',
+
+			theme: ThemeData.dark(),
+
+			home: const AuthGate(),
+		);
   }
 }

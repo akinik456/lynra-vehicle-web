@@ -3,7 +3,7 @@ class LocatorPresence {
 
   final double lat;
   final double lng;
-
+	final String address;
   final int battery;
 
   final bool gpsEnabled;
@@ -21,13 +21,18 @@ class LocatorPresence {
 
   final int? stationarySince;
 	
+	final int? offlineSince;
+	
 	String locatorName;
 	String locatorPlate;
+	
+	final double speedKmh;
 
   LocatorPresence({
     required this.locatorId,
     required this.lat,
     required this.lng,
+		required this.address,
     required this.battery,
     required this.gpsEnabled,
     required this.geoInside,
@@ -36,6 +41,8 @@ class LocatorPresence {
     required this.movedMeters,
     required this.updateCount,
     required this.lastSeen,
+		required this.speedKmh,
+		required this.offlineSince,
     this.stationarySince,
 		this.locatorName = '',
 		this.locatorPlate = '',
@@ -50,6 +57,8 @@ class LocatorPresence {
 
       lat: (map['lat'] ?? 0).toDouble(),
       lng: (map['lng'] ?? 0).toDouble(),
+			
+			address: map['address'] ?? '',
 
       battery: map['battery'] ?? 0,
 
@@ -65,8 +74,13 @@ class LocatorPresence {
       updateCount: map['updateCount'] ?? 0,
 
       lastSeen: map['lastSeen'] ?? 0,
+			
+			offlineSince: (map['offlineSince'] as num?)?.toInt(),
 
       stationarySince: map['stationarySince'],
+			
+			speedKmh: (map['speedKmh'] as num?)?.toDouble() ?? 0,
+			
     );
   }
 }

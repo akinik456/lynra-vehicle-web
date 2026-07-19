@@ -1,0 +1,19 @@
+{
+  "@@locale": "tr",
+
+  "appTitle": "LynraFleet",
+
+  "login": "Giriş",
+  "email": "E-posta",
+  "password": "Şifre",
+  "signIn": "Giriş Yap",
+  "logout": "Çıkış Yap",
+
+  "dashboard": "Kontrol Paneli",
+
+  "webAccessInactive": "Web erişimi aktif değil.",
+  "activateFromMobile": "Lütfen web erişimini LynraFleet mobil uygulamasından etkinleştirin.",
+	
+		"vehicleFleet":	"Araç Filosu"
+
+}

@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../constants/app_config.dart';
+import '../models/locator_presence.dart';
 import '../services/presence_service.dart';
+import '../services/vehicle_info_service.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/left_panel.dart';
 import '../widgets/map_panel.dart';
-import '../models/locator_presence.dart';
-import '../services/vehicle_info_service.dart';
+import '../services/fleet_manager_service.dart';
+import '../extensions/context_extensions.dart';// Text(context.l10n.login)
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -17,25 +20,37 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  static const String _testGroupId =
-      '6f9eaf8a-337c-453f-90c5-5464f3d444ed';
-
   StreamSubscription<List<LocatorPresence>>? _presenceSubscription;
-	List<LocatorPresence> _locators = [];
-	Map<String, Map<String, String>> _vehicleInfo = {};
-	String? _selectedVehicleId;
+
+  List<LocatorPresence> _locators = [];
+  Map<String, Map<String, String>> _vehicleInfo = {};
+
+  String? _selectedVehicleId;
+	bool _hasWebAccess = true;
 
   @override
-	void initState() {
-		super.initState();
-		_start();
-	}
-	
-	Future<void> _start() async {
-		await _loadVehicleInfo();
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+		final groupId = await FleetManagerService.getCurrentGroupId();
+
+		if (groupId == null) {
+			if (!mounted) return;
+
+			setState(() {
+				_hasWebAccess = false;
+			});
+
+			return;
+		}
+
+		await _loadVehicleInfo(groupId);
 
 		_presenceSubscription = PresenceService.watchLocators(
-			groupId: _testGroupId,
+			groupId: groupId,
 		).listen((locators) {
 			for (final locator in locators) {
 				final info = _vehicleInfo[locator.locatorId];
@@ -47,11 +62,8 @@ class _DashboardPageState extends State<DashboardPage> {
 				);
 
 				if (info != null) {
-					locator.locatorName =
-							info['locatorName'] ?? '';
-
-					locator.locatorPlate =
-							info['locatorPlate'] ?? '';
+					locator.locatorName = info['locatorName'] ?? '';
+					locator.locatorPlate = info['locatorPlate'] ?? '';
 				}
 			}
 
@@ -61,14 +73,17 @@ class _DashboardPageState extends State<DashboardPage> {
 				_locators = locators;
 			});
 		});
-	}	
-	Future<void> _loadVehicleInfo() async {
+	}
+
+  Future<void> _loadVehicleInfo(String groupId) async {
 		try {
-			_vehicleInfo =
-					await VehicleInfoService.loadAllVehicleInfo();
+			_vehicleInfo = await VehicleInfoService.loadAllVehicleInfo(
+				groupId: groupId,
+			);
 
 			debugPrint(
-				'VEHICLE INFO => count=${_vehicleInfo.length} '
+				'VEHICLE INFO => '
+				'count=${_vehicleInfo.length} '
 				'data=$_vehicleInfo',
 			);
 		} catch (e) {
@@ -77,6 +92,12 @@ class _DashboardPageState extends State<DashboardPage> {
 			);
 		}
 	}
+	
+  void _selectVehicle(String vehicleId) {
+    setState(() {
+      _selectedVehicleId = vehicleId;
+    });
+  }
 
   @override
   void dispose() {
@@ -89,32 +110,36 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       body: Column(
         children: [
-          DashboardHeader(),
+          const DashboardHeader(),
           Expanded(
-            child: Row(
+            child: _hasWebAccess
+              ? Row(
               children: [
-                LeftPanel(
-									vehicles: _locators,
-									selectedVehicleId: _selectedVehicleId,
-									onVehicleSelected: (vehicleId) {
-										setState(() {
-											_selectedVehicleId = vehicleId;
-										});
-									},
-								),
+                SizedBox(
+                  width: 360,
+                  child: LeftPanel(
+                    vehicles: _locators,
+                    selectedVehicleId: _selectedVehicleId,
+                    onVehicleSelected: _selectVehicle,
+                  ),
+                ),
+
                 Expanded(
                   child: MapPanel(
-										locators: _locators,
-										selectedVehicleId: _selectedVehicleId,
-										onVehicleSelected: (vehicleId) {
-											setState(() {
-												_selectedVehicleId = vehicleId;
-											});
-										},
-									),
+                    locators: _locators,
+                    selectedVehicleId: _selectedVehicleId,
+                    onVehicleSelected: _selectVehicle,
+                  ),
                 ),
               ],
-            ),
+            )
+						: const Center(
+                  child: Text(
+                    'Web access is not active.\n\n'
+                    'Please activate web access from the LynraFleet mobile application.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),			
           ),
         ],
       ),

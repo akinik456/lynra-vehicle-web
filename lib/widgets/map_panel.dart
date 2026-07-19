@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../models/locator_presence.dart';
+import '../widgets/vehicle_info_card.dart';
 
 class MapPanel extends StatefulWidget {
   final List<LocatorPresence> locators;
@@ -56,6 +57,13 @@ class _MapPanelState extends State<MapPanel> {
 
   @override
   Widget build(BuildContext context) {
+		final selectedVehicle = widget.selectedVehicleId == null
+			? null
+			: widget.locators.cast<LocatorPresence?>().firstWhere(
+					(e) => e?.locatorId == widget.selectedVehicleId,
+					orElse: () => null,
+				);
+				
     final markers = widget.locators.map((locator) {
 			final selected =
 					locator.locatorId == widget.selectedVehicleId;
@@ -88,19 +96,33 @@ class _MapPanelState extends State<MapPanel> {
             32.8662597,
           );
 
-    return GoogleMap(
-      onMapCreated: (controller) {
-        _mapController = controller;
-      },
-      initialCameraPosition: CameraPosition(
-        target: initialTarget,
-        zoom: 16,
-      ),
-      markers: markers,
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: true,
-      mapToolbarEnabled: false,
-      compassEnabled: true,
-    );
+    return Stack(
+		
+			children: [
+				GoogleMap(
+					onMapCreated: (controller) {
+						_mapController = controller;
+					},
+					initialCameraPosition: CameraPosition(
+						target: initialTarget,
+						zoom: 16,
+					),
+					markers: markers,
+					myLocationButtonEnabled: false,
+					zoomControlsEnabled: true,
+					mapToolbarEnabled: false,
+					compassEnabled: true,
+				),
+				if (selectedVehicle != null)
+				Positioned(
+					top: 16,
+					right: 16,
+					child: VehicleInfoCard(
+						vehicle: selectedVehicle!,
+					),
+				),
+			],
+			
+		);
   }
 }
